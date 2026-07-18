@@ -1,0 +1,20 @@
+---
+description: Flujo pending → in_progress → review → done y cierre de sesión
+alwaysApply: true
+---
+
+# Flujo de feature
+
+1. Elegir la feature `pending` de menor `id`.
+2. Pasarla a `in_progress` y anotar plan en `progress/current.md`.
+3. Implementar solo el `acceptance` de esa feature (+ tests).
+4. Verificar con `./init.sh`.
+5. Revisar (subagente `reviewer` o fase de revisión): veredicto en `progress/review_<feature>.md`.
+6. Si `APPROVED`: marcar `done`, mover resumen a `progress/history.md`, dejar `progress/current.md` en plantilla limpia.
+7. Si `CHANGES_REQUESTED`: corregir e iterar desde el paso 3; no marcar `done`.
+
+## Cierre
+
+- `./init.sh` verde.
+- Sin `print()` de debug, sin temporales, sin TODOs sin contexto.
+- Repo listo para la siguiente sesión.

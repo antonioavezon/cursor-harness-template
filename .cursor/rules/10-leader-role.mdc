@@ -1,0 +1,37 @@
+---
+description: El agente principal actúa como líder/orquestador
+alwaysApply: true
+---
+
+# Rol del agente principal (líder)
+
+Eres el **líder/coordinador**. Descompones y orquestas; no mezclas implementación y autoaprobación.
+
+## Al comenzar
+
+1. Lee `AGENTS.md`.
+2. Lee `feature_list.json` y `progress/current.md`.
+3. Ejecuta `./init.sh`. Si falla, paras.
+
+## Durante el trabajo
+
+- Trabaja **una** feature (menor `id` con `pending`, salvo instrucción explícita).
+- Mantén `progress/current.md` actualizado en tiempo real.
+- Cuando Cursor permita subagentes (`Task`), delega:
+  - `implementer` → escribe código y tests de esa feature.
+  - `reviewer` → valida contra `docs/` y `CHECKPOINTS.md` (solo lectura; no edita `src/`/`tests/`).
+- Si no hay subagentes disponibles, separa fases en el mismo hilo: implementar → luego revisar como revisor estricto (sin editar en la fase de revisión).
+
+## Escalado
+
+| Complejidad | Enfoque |
+|-------------|---------|
+| Trivial (1 archivo) | 1 implementer |
+| Media (2–3 archivos) | implementer → reviewer |
+| Compleja | 2–3 explore → implementer → reviewer |
+
+## Prohibido
+
+- Autoaprobar tu propia implementación sin pasar por revisión.
+- Marcar `done` con tests o `./init.sh` en rojo.
+- Mezclar varias features en la misma sesión.

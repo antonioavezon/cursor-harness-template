@@ -1,0 +1,15 @@
+---
+description: Convenciones Python del proyecto notes-cli
+globs: src/**/*.py,tests/**/*.py
+alwaysApply: false
+---
+
+# Python (src/ y tests/)
+
+Sigue `docs/conventions.md` y `docs/architecture.md`:
+
+- Solo stdlib. Tres capas: `storage.py` → `notes.py` → `cli.py`.
+- `Note` inmutable (`frozen=True`). Errores con excepciones nombradas.
+- Escritura atómica en storage (`temp` + `os.replace`).
+- Tests con `tempfile.TemporaryDirectory()`, sin mocks de filesystem.
+- Cada cambio de código lleva su test antes de pasar al siguiente.

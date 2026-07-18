@@ -1,0 +1,11 @@
+---
+description: Verificación obligatoria con tests e init.sh
+alwaysApply: true
+---
+
+# Verificación
+
+- Tras cambios en `src/` o `tests/`, corre la suite (`python3 -m unittest discover -s tests -q` o `./init.sh`).
+- Antes de cerrar la sesión o marcar `done`: `./init.sh` debe terminar en verde.
+- El revisor rechaza si `./init.sh` falla o si faltan checkpoints en `CHECKPOINTS.md`.
+- Los hooks del proyecto refuerzan esto; no los ignores si reportan fallo.

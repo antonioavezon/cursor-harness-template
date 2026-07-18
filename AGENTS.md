@@ -24,9 +24,11 @@
 | `docs/architecture.md`       | Qué significa "hacer un buen trabajo" en este proyecto    | Antes de implementar |
 | `docs/conventions.md`        | Reglas de estilo, nombres, estructura                     | Antes de escribir código |
 | `docs/verification.md`       | Cómo verificar que tu trabajo funciona                    | Antes de declarar una tarea como `done` |
-| `CHECKPOINTS.md`             | Criterios objetivos de "estado final correcto"            | Para auto-evaluarte |
-| `.claude/agents/`            | Definiciones de subagentes (líder, implementador, revisor) | Si orquestas trabajo |
-| `scripts/demo_orchestration.py` | Demo del patrón Líder-Trabajador con escritura en disco | Para entender la regla anti-teléfono-descompuesto |
+| `docs/cursor-compatibility.md` | Cómo está integrado el arnés en Cursor                  | Si orquestas o mantienes la plantilla |
+| `CHECKPOINTS.md`             | Criterios objetivos de "estado final correcto"            | Para auto-evaluarte / revisar |
+| `.cursor/rules/`             | Reglas nativas del agente principal (líder)               | Aplicadas automáticamente en Cursor |
+| `.cursor/commands/`          | Comandos reutilizables (`/harness-init`, etc.)            | Para lanzar flujos de trabajo |
+| `.cursor/hooks.json`         | Verificaciones automáticas (sesión, post-edit, stop)      | El runtime de Cursor las ejecuta |
 | `src/`                       | Código de la aplicación                                   | Para implementar |
 | `tests/`                     | Tests automáticos                                         | Para verificar |
 
@@ -38,6 +40,10 @@
 - **Documenta lo que haces** en `progress/current.md` mientras trabajas, no al final.
 - **Deja el repositorio limpio** antes de cerrar la sesión (ver §5).
 - **Si no sabes algo, busca en `docs/`** antes de inventarlo.
+- **Separación implementación / revisión.** No autoapruebes: usa el subagente
+  `reviewer` o una fase de revisión sin editar código.
+- **Resultados en disco.** Informes en `progress/impl_*.md` y `progress/review_*.md`;
+  en chat solo referencias cortas.
 
 ## 4. Cómo elegir una tarea
 
@@ -54,7 +60,7 @@
 Antes de terminar:
 
 1. Ejecuta `./init.sh` — todo verde.
-2. Si la tarea está acabada: marca `status: "done"` en `feature_list.json`.
+2. Si la tarea está acabada y la revisión aprobó: marca `status: "done"` en `feature_list.json`.
 3. Mueve el resumen de `progress/current.md` al final de `progress/history.md`.
 4. Vacía `progress/current.md` dejando solo la plantilla.
 5. No dejes archivos temporales, ni `print()` de debug, ni TODOs sin contexto.
@@ -64,3 +70,17 @@ Antes de terminar:
 - Relee la sección relevante de `docs/`.
 - Si la herramienta no hace lo que esperas, **no inventes un workaround**:
   documenta el bloqueo en `progress/current.md` y para la sesión.
+
+## 7. Cursor (atajos)
+
+En el Agent input, `/` abre los comandos del proyecto:
+
+| Comando | Uso |
+|---------|-----|
+| `/harness-init` | Arranque y revisión del entorno |
+| `/next-feature` | Seleccionar la siguiente `pending` |
+| `/implement-feature` | Implementar una sola feature |
+| `/review-and-close` | Revisar y cerrar sesión |
+| `/run-init-before-finish` | Forzar `./init.sh` antes de terminar |
+
+Detalle operativo: `docs/cursor-compatibility.md`.

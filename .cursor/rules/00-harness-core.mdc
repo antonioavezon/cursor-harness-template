@@ -1,0 +1,13 @@
+---
+description: Núcleo del arnés — mapa, init y una feature a la vez
+alwaysApply: true
+---
+
+# Harness core
+
+- `AGENTS.md` es el mapa principal. Léelo al empezar; no inventes reglas que ya estén en `docs/`.
+- Antes de avanzar en una sesión de trabajo: ejecuta `./init.sh`. Si falla, para y reporta.
+- Una sola feature a la vez: como máximo una con `status: "in_progress"` en `feature_list.json`.
+- El estado vivo vive en `progress/current.md`; el histórico append-only en `progress/history.md`.
+- Criterios de calidad: `docs/architecture.md`, `docs/conventions.md`, `docs/verification.md`, `CHECKPOINTS.md`.
+- No declares una feature `done` sin tests verdes y `./init.sh` en verde.

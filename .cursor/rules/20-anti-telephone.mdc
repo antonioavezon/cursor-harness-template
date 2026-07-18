@@ -1,0 +1,32 @@
+---
+description: Anti-teléfono-descompuesto — resultados en disco, no en chat
+alwaysApply: true
+---
+
+# Resultados en archivos
+
+Los subagentes (y las fases equivalentes) escriben hallazgos en disco y devuelven solo una referencia corta.
+
+## Destinos estándar
+
+| Quién | Archivo |
+|-------|---------|
+| Implementación | `progress/impl_<feature>.md` |
+| Revisión | `progress/review_<feature>.md` |
+| Exploración | `progress/explore_<tema>.md` |
+
+## Respuesta al líder
+
+Una sola línea del estilo:
+
+```text
+done -> progress/impl_<feature>.md
+```
+
+o
+
+```text
+blocked -> ver progress/current.md
+```
+
+No pegues diffs completos ni volcados largos en el chat: el líder los lee del disco si los necesita.

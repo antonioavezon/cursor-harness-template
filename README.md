@@ -1,7 +1,7 @@
 # ejemplo-harness — Notes CLI
 
 Proyecto de ejemplo que demuestra los principios de **Harness Engineering**
-aplicados a un CLI minimalista de notas en Python.
+aplicados a un CLI minimalista de notas en Python, operado desde **Cursor**.
 
 > El código de la aplicación es deliberadamente simple. Lo importante de
 > este repo no es **qué** hace, sino **cómo** está estructurado para que un
@@ -12,8 +12,8 @@ aplicados a un CLI minimalista de notas en Python.
 | Pilar | Manifestación en este repo |
 |-------|----------------------------|
 | **1. El repositorio ES el sistema** | `AGENTS.md`, `init.sh`, `feature_list.json`, `progress/`, `docs/` |
-| **2. Orquestación multi-agente**    | `.claude/agents/leader.md`, `implementer.md`, `reviewer.md` |
-| **3. Supervisión y mejora**         | `CHECKPOINTS.md`, hooks en `.claude/settings.json`, `tests/` |
+| **2. Orquestación multi-agente**    | Agente líder (reglas `.cursor/rules/`) + subagentes `implementer` / `reviewer` |
+| **3. Supervisión y mejora**         | `CHECKPOINTS.md`, hooks en `.cursor/hooks.json`, `tests/` |
 
 ## Para empezar
 
@@ -21,7 +21,7 @@ aplicados a un CLI minimalista de notas en Python.
 ./init.sh
 ```
 
-Si todo está verde, abre `AGENTS.md` y sigue desde ahí.
+Si todo está verde, abre el proyecto en Cursor y lee `AGENTS.md`.
 
 ## Para usar la app (humanos)
 
@@ -30,40 +30,44 @@ python3 -m src.cli add "comprar pan" --body "y leche"
 python3 -m src.cli list
 ```
 
-## Probarlo tú mismo con Claude Code
-
-Si te descargas el repo y abres Claude Code en la raíz, ya estás dentro del
-arnés: `CLAUDE.md` fuerza al modelo a actuar como `leader` (orquesta, no
-edita código).
-
-Receta rápida:
+## Usar el arnés con Cursor
 
 1. `./init.sh` — debe terminar verde.
-2. Abre `feature_list.json` y deja al menos una feature con `status: "pending"`.
-   Si todas están en `done`, añade una nueva al final del array o cambia el
-   estado de una existente para reabrirla.
-3. Lanza Claude Code en la raíz del repo: `claude`.
-4. Pídele literalmente: **«implementa la siguiente feature pendiente»**.
+2. Abre la raíz del repo en Cursor (Agent mode).
+3. En `feature_list.json` deja al menos una feature `pending` (o usa la que ya lo esté).
+4. En el Agent input escribe `/` y elige un comando:
 
-Lo que verás en chat:
+| Comando | Qué hace |
+|---------|----------|
+| `/harness-init` | Inicializa y revisa el entorno |
+| `/next-feature` | Selecciona la siguiente feature `pending` |
+| `/implement-feature` | Implementa **una** feature (vía `implementer` si hay subagentes) |
+| `/review-and-close` | Revisa y cierra la sesión si hay `APPROVED` |
+| `/run-init-before-finish` | Fuerza `./init.sh` antes de terminar |
 
-- El **leader** anuncia el plan, lanza un `implementer` y luego un `reviewer`.
-- Por chat **no pasa código** — solo referencias del tipo
-  `done -> progress/impl_<feature>.md`. Esa es la regla anti-teléfono-descompuesto.
+También puedes pedir: **«implementa la siguiente feature pendiente»** — el
+agente principal debe actuar como **líder** (orquesta, no se autoaprueba).
 
-Dónde queda la traza de cada subagente (esto es la "visualización" persistente):
+### Qué verás
+
+- El líder anuncia el plan, delega implementación y luego revisión.
+- Por chat **no debe circular** el trabajo completo: solo referencias del tipo
+  `done -> progress/impl_<feature>.md` (anti-teléfono-descompuesto).
 
 | Archivo                          | Quién lo escribe | Qué contiene                                        |
 |----------------------------------|------------------|-----------------------------------------------------|
-| `progress/current.md`            | leader           | Plan vivo de la sesión                              |
+| `progress/current.md`            | líder            | Plan vivo de la sesión                              |
 | `progress/impl_<feature>.md`     | implementer      | Archivos tocados + output de los tests              |
 | `progress/review_<feature>.md`   | reviewer         | Checklist contra `docs/` y `CHECKPOINTS.md`         |
-| `feature_list.json`              | implementer      | `pending` → `in_progress` → `done`                  |
-| `progress/history.md`            | leader           | Resumen append-only al cerrar la sesión             |
+| `feature_list.json`              | implementer*     | `pending` → `in_progress` → `done`                  |
+| `progress/history.md`            | líder            | Resumen append-only al cerrar la sesión             |
 
-Abre `progress/` en tu editor mientras Claude trabaja: cada informe aparece
-en cuanto el subagente termina. Así puedes auditar paso a paso quién decidió
-qué — el contenido no circula por chat, vive en disco y queda versionado.
+\* Tras aprobación del reviewer.
+
+Abre `progress/` mientras el agente trabaja: los informes aparecen en disco
+y quedan versionados.
+
+Detalle y limitaciones: [`docs/cursor-compatibility.md`](docs/cursor-compatibility.md).
 
 ## Estructura
 
@@ -77,16 +81,19 @@ qué — el contenido no circula por chat, vive en disco y queda versionado.
 │   ├── current.md         # Sesión activa (estado vivo)
 │   └── history.md         # Bitácora append-only
 ├── docs/
-│   ├── architecture.md    # Qué significa "buen trabajo"
-│   ├── conventions.md     # Estilo, nombres, errores
-│   └── verification.md    # Cómo demostrar que funciona
-├── .claude/
-│   ├── agents/            # Definiciones de líder, implementador, revisor
-│   └── settings.json      # Hooks que automatizan la verificación
+│   ├── architecture.md
+│   ├── conventions.md
+│   ├── verification.md
+│   └── cursor-compatibility.md
+├── .cursor/
+│   ├── rules/             # Reglas del agente líder
+│   ├── commands/          # Slash commands
+│   ├── hooks.json
+│   └── hooks/             # Scripts de verificación
 ├── src/
-│   ├── storage.py         # Persistencia atómica (JSON)
-│   ├── notes.py           # Modelo de dominio
-│   └── cli.py             # Interfaz argparse
+│   ├── storage.py
+│   ├── notes.py
+│   └── cli.py
 └── tests/
     ├── test_storage.py
     ├── test_notes.py
@@ -101,9 +108,9 @@ qué — el contenido no circula por chat, vive en disco y queda versionado.
   `in_progress` en `feature_list.json`).
 - **Estado en disco**, no en chat: `progress/current.md` y `history.md`
   sobreviven a reinicios y context windows reventadas.
-- **Verificación ejecutable**: `init.sh` corre los tests reales, no se fía
-  de lo que diga el agente.
-- **Patrón Líder-Trabajador-Revisor**: el líder no implementa, el
-  implementador no se autoaprueba, el revisor no edita código.
-- **Anti teléfono-descompuesto**: los subagentes escriben sus resultados
-  en archivos y solo devuelven una referencia ligera.
+- **Verificación ejecutable**: `init.sh` corre los tests reales; los hooks
+  de Cursor refuerzan post-edit y cierre.
+- **Patrón Líder-Trabajador-Revisor**: el líder no se autoaprueba; el
+  revisor no edita código de producto.
+- **Anti teléfono-descompuesto**: resultados en archivos, chat solo con
+  referencias ligeras.

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": ".cursor/hooks/session-start.sh"
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": ".cursor/hooks/post-edit-tests.sh",
+        "matcher": "Write"
+      }
+    ],
+    "stop": [
+      {
+        "command": ".cursor/hooks/stop-verify.sh",
+        "loop_limit": 1
+      }
+    ]
+  }
+}

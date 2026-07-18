@@ -32,22 +32,29 @@
 - **Cierre:** feature 3 marcada `done`. Próximo: feature 4 (show/delete).
 
 ## 2026-04-27 — Feature 4: cli_show_delete
-- **Agente:** Claude Opus 4.7
+- **Agente:** implementador #4
 - **Plan:** añadir `cmd_show` y `cmd_delete` en `src/cli.py` con manejo de `NoteNotFound` (stderr + exit 1).
 - **Cambios:** `src/cli.py` (subcomandos `show`/`delete` y captura de `NoteError` en `main`), `tests/test_cli.py` (4 tests nuevos: éxito y fallo de cada comando, captura de stderr).
 - **Verificación:** `./init.sh` verde, 14 tests pasan.
 - **Cierre:** feature 4 marcada `done`. Próximo: feature 5 (search).
 
 ## 2026-04-27 — Feature 5: cli_search
-- **Agente:** Claude Opus 4.6
+- **Agente:** implementador #5
 - **Plan:** añadir `cmd_search` en `src/cli.py` con búsqueda case-insensitive en título y body. Sin coincidencias → NoteNotFound (stderr + exit 1).
 - **Cambios:** `src/cli.py` (subcomando `search` con `cmd_search`), `tests/test_cli.py` (3 tests nuevos: coincidencia, no-coincidencia, case-insensitivity).
 - **Verificación:** `./init.sh` verde, 17 tests pasan.
-- **Cierre:** feature 5 marcada `done`. Todas las features completadas.
+- **Cierre:** feature 5 marcada `done`.
 
 ## 2026-04-29 — Feature 6: cli_edit
-- **Agente:** Claude Opus 4.7 (leader) → implementer → reviewer.
+- **Agente:** líder → implementer → reviewer.
 - **Plan:** añadir `cmd_edit` en `src/cli.py` con `--title` y `--body` opcionales; sin flags → `NoteError`; id inexistente → `NoteNotFound`.
 - **Cambios:** `src/cli.py` (subcomando `edit` y `cmd_edit` que construye una nueva instancia `Note` preservando `id`/`created_at`), `tests/test_cli.py` (5 tests: cada flag, ambos juntos, id inexistente, ausencia de flags).
 - **Verificación:** `./init.sh` verde, 22 tests pasan. Reviewer APPROVED (`progress/review_cli_edit.md`).
-- **Cierre:** feature 6 marcada `done`. Todas las features del proyecto completadas.
+- **Cierre:** feature 6 marcada `done`.
+
+## 2026-07-17 — Migración del arnés a Cursor
+- **Agente:** líder (plantilla Cursor)
+- **Plan:** eliminar capa legacy de otro IDE; reglas/comandos/hooks nativos en `.cursor/`; docs actualizados.
+- **Cambios:** `.cursor/**`, `AGENTS.md`, `README.md`, `docs/cursor-compatibility.md`, `CHECKPOINTS.md`; eliminados bootstrap y agentes del IDE anterior.
+- **Verificación:** `./init.sh` verde; sin referencias residuales al IDE anterior.
+- **Cierre:** plantilla operativa solo en Cursor. Próximo: feature 7 (`cli_recent`) pendiente.
